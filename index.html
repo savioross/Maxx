@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigor Fitness App</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 { color: var(--dark); }
+
+        .form-group { margin-bottom: 15px; }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .btn:hover { background: #1d4ed8; }
+
+        #results { display: none; margin-top: 30px; }
+
+        .card {
+            background: #fff;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .video-placeholder {
+            background: #000;
+            color: #fff;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #eee; padding: 10px; text-align: left; }
+        th { background: #f8fafc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Vigor Personal Coach</h1>
+    <p>Enter your details to generate your custom transformation path.</p>
+
+    <div id="setup-form">
+        <div class="form-group">
+            <label>Full Body Photo</label>
+            <input type="file" id="photo" accept="image/*">
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;">
+                <label>Age</label>
+                <input type="number" id="age" placeholder="25">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Height (cm)</label>
+                <input type="number" id="height" placeholder="175">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;">
+                <label>Weight (kg)</label>
+                <input type="number" id="weight" placeholder="70">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>BMI (Auto-calculated)</label>
+                <input type="number" id="bmi" readonly>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Your Goal</label>
+            <select id="goal">
+                <option value="lose">Weight Loss & Lean Muscle</option>
+                <option value="gain">Weight Gain & Bulking</option>
+                <option value="fit">Maintenance & General Fitness</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="generatePlan()">Generate My Plan</button>
+    </div>
+
+    <div id="results">
+        <h2>Your Personalized Blueprint</h2>
+        
+        <div class="card">
+            <h3>🗓️ Schedule: <span id="days-count"></span> Days Per Week</h3>
+            <p id="schedule-desc"></p>
+        </div>
+
+        <div class="card">
+            <h3>🏋️ Today's Session</h3>
+            <div id="exercise-list"></div>
+            <div class="video-placeholder">Exercise Demonstration Video (Placeholder)</div>
+        </div>
+
+        <div class="card">
+            <h3>🥗 24-Hour Meal Plan</h3>
+            <table id="meal-table">
+                <tr><th>Meal</th><th>Plan</th></tr>
+                <tr><td>Breakfast</td><td id="m1"></td></tr>
+                <tr><td>Lunch</td><td id="m2"></td></tr>
+                <tr><td>Snack</td><td id="m3"></td></tr>
+                <tr><td>Dinner</td><td id="m4"></td></tr>
+            </table>
+        </div>
+        
+        <button class="btn" style="background:var(--dark)" onclick="location.reload()">Reset App</button>
+    </div>
+</div>
+
+<script>
+    // Auto-calculate BMI logic
+    document.getElementById('weight').addEventListener('input', updateBMI);
+    document.getElementById('height').addEventListener('input', updateBMI);
+
+    function updateBMI() {
+        const h = document.getElementById('height').value / 100;
+        const w = document.getElementById('weight').value;
+        if(h > 0 && w > 0) {
+            const bmi = (w / (h * h)).toFixed(1);
+            document.getElementById('bmi').value = bmi;
+        }
+    }
+
+    function generatePlan() {
+        const goal = document.getElementById('goal').value;
+        const results = document.getElementById('results');
+        const setup = document.getElementById('setup-form');
+
+        setup.style.display = 'none';
+        results.style.display = 'block';
+
+        let days, schedule, exercises, meals;
+
+        if (goal === 'lose') {
+            days = 5;
+            schedule = "High-intensity metabolic conditioning mixed with steady-state cardio.";
+            exercises = "• Burpees (3x15)<br>• Mountain Climbers (3x30s)<br>• Bodyweight Squats (4x20)<br>• Plank (3x60s)";
+            meals = ["Oatmeal with berries & flaxseeds", "Grilled chicken/tofu salad with vinaigrette", "Apple with almond butter", "Baked salmon/lentils with steamed broccoli"];
+        } else if (goal === 'gain') {
+            days = 4;
+            schedule = "Hypertrophy focus (muscle building) with heavy compound lifts and longer rest.";
+            exercises = "• Barbell Squats (4x8)<br>• Bench Press (4x8)<br>• Deadlifts (3x5)<br>• Overhead Press (3x10)";
+            meals = ["4 Eggs, 2 slices avocado toast", "Beef/Quinoa bowl with sweet potatoes", "Protein shake with banana & oats", "Pasta with lean ground turkey/tempeh"];
+        } else {
+            days = 3;
+            schedule = "Full body functional movements to improve mobility and core strength.";
+            exercises = "• Pushups (3xMax)<br>• Lunges (3x12 each leg)<br>• Kettlebell Swings (3x20)<br>• Pullups/Rows (3x10)";
+            meals = ["Greek yogurt with granola", "Turkey/Chickpea wrap with spinach", "Mixed nuts and seeds", "Stir-fry vegetables with brown rice"];
+        }
+
+        document.getElementById('days-count').innerText = days;
+        document.getElementById('schedule-desc').innerText = schedule;
+        document.getElementById('exercise-list').innerHTML = exercises;
+        document.getElementById('m1').innerText = meals[0];
+        document.getElementById('m2').innerText = meals[1];
+        document.getElementById('m3').innerText = meals[2];
+        document.getElementById('m4').innerText = meals[3];
+    }
+</script>
+
+</body>
+</html>
